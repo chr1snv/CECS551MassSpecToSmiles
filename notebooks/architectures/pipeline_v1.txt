@@ -1,0 +1,35 @@
+CASMI 2026 MassSpecToSmiles -- v1 Pipeline Architecture
+Focus: Fast fp16 De Novo Transformer + Peak Filtering + Cross-Spectrum RRF
+==============================================================================
+
+  [Raw MS2 Spectra + Precursor m/z]
+                 |
+                 v
+  +----------------------------------------------------------------------+
+  | ProcessSpectra.py                                                    |
+  |  * Filter noise peaks > precursor_mz + 1.0 Da                        |
+  |  * Keep top 127 peaks (+1 precursor = 128), base-peak norm + sqrt(I) |
+  +----------------------------------------------------------------------+
+                 |
+                 v
+  +----------------------------------------------------------------------+
+  | PeakEmbedder + SpectrumEncoder (Transformer)                         |
+  |  * Sinusoidal continuous-m/z + intensity MLP embeddings              |
+  |  * 6-layer Pre-LN Transformer encoder                                |
+  +----------------------------------------------------------------------+
+                 |
+                 v
+  +----------------------------------------------------------------------+
+  | SmilesDecoder (BPE Autoregressive Transformer, fp16)                 |
+  |  * Active-pruned fp16 sampling: k = 28 SMILES / spectrum             |
+  +----------------------------------------------------------------------+
+                 |
+                 v
+  +----------------------------------------------------------------------+
+  | Cross-Spectrum Pooling & Submission (RRF)                            |
+  |  * RDKit tautomer-canonical 2D InChIKey14 deduplication              |
+  |  * Reciprocal Rank Fusion (RRF, k=60) across spectra per molecule_id |
+  +----------------------------------------------------------------------+
+                 |
+                 v
+          [submission.csv (Top-25 SMILES, 'CCO' fallback)]
