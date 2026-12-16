@@ -1,0 +1,26 @@
+CASMI 2026 MassSpecToSmiles -- v4 Pipeline Architecture
+Focus: Dual-Backbone Ensemble (Transformer + CNN+GRU) + Mass Alignment
+==============================================================================
+
+                 [Processed MS2 Peaks + Acquisition Metadata]
+                 /                    |                     \
+                v                     v                      v
+  +-----------------------+ +-----------------------+ +---------------------+
+  | Backbone 1 (w=0.60)   | | Backbone 2 (NEW,0.40) | | v3 Offline Library  |
+  |  * Continuous-m/z     | |  * Multi-scale Conv1d | |  * +/-0.05 Da +     |
+  |    Transformer Enc    | |    (k=1,3,5,7)        | |    adduct bucket    |
+  |  * MetadataConditioner| |  * 2-3L Bi-GRU + Meta | |  * ModCos +         |
+  |  * SmilesDecoder k=28 | |  * SmilesDecoder k=28 | |    FlashEntropy     |
+  +-----------------------+ +-----------------------+ +---------------------+
+                 \                    |                     /
+                  +-------------------+--------------------+
+                                      v
+  +----------------------------------------------------------------------+
+  | Weighted Cross-Spectrum RRF + Exact Precursor Mass Alignment (NEW)   |
+  |  * 2D InChIKey14 dedup across both backbones & retrieval hits        |
+  |  * Weighted RRF (0.60 Transformer + 0.40 CNN+GRU)                    |
+  |  * Precursor neutral-mass consistency bonus (+/-20 ppm / +/-50 mDa)  |
+  +----------------------------------------------------------------------+
+                                      |
+                                      v
+                         [submission.csv (Top-25)]
