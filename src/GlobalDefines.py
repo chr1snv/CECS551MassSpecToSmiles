@@ -606,6 +606,8 @@ def _load_fingerprint_index_cls(
     for d in search_dirs:
         if d:
             candidates.append(os.path.join(d, PUBCHEM_FP_INDEX_MODULE))
+    # Last resort: the copy shipped with this repository
+    candidates.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), PUBCHEM_FP_INDEX_MODULE))
     seen = set()
     for mod_path in candidates:
         if not mod_path or mod_path in seen or not os.path.isfile(mod_path) or is_path_blocked(mod_path):
