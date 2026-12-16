@@ -1,0 +1,31 @@
+CASMI 2026 MassSpecToSmiles -- v6 Pipeline Architecture
+Focus: Best-of Hybrid (Single v2 Transformer + Top-15 Retrieval + IK14 CV LGBM)
+==============================================================================
+
+                 [Processed MS2 Peaks + Acquisition Metadata]
+                 (v1 >1 Da filter + sqrt(I); v2 +/-10 ppm aug)
+                      /                                \
+                     v                                  v
+  +------------------------------------+  +---------------------------------+
+  | Single Metadata Transformer (v2)   |  | v3 Offline Spectral Retrieval   |
+  |  * CNN+GRU dropped (cleaner/faster)|  |  * <=600k train.parquet index    |
+  |  * 2x Q-TOF weighted CE loss       |  |  * +/-0.05 Da + adduct bucket   |
+  |  * fp16 SmilesDecoder: k = 35/spec |  |  * ModCos + FlashEntropy        |
+  |                                    |  |  * Top-15 library analogs       |
+  +------------------------------------+  +---------------------------------+
+                      \                                /
+                       v                              v
+  +----------------------------------------------------------------------+
+  | Unified 2D InChIKey14 Candidate Pool + 23 Physics/Spectral Features  |
+  |  * Log-probs, cross-spectrum RRF, retrieval scores, delta_ppm,       |
+  |    adduct validity, RDB, ring/heavy-atom stats, subformula overlap   |
+  +----------------------------------------------------------------------+
+                                      |
+                                      v
+  +----------------------------------------------------------------------+
+  | Leak-Free 5-Fold 2D-InChIKey14 GroupKFold OOF LightGBM Reranker      |
+  |  * Strict IK14 split prevents train/val structural leakage           |
+  +----------------------------------------------------------------------+
+                                      |
+                                      v
+                         [submission.csv (Top-25)]
