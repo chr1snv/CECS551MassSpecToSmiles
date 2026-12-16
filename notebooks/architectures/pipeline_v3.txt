@@ -1,0 +1,25 @@
+CASMI 2026 MassSpecToSmiles -- v3 Pipeline Architecture
+Focus: Offline Spectral Library Retrieval (ModCos + FlashEntropy) + Backfill
+==============================================================================
+
+                      [Query MS2 Spectra + Metadata]
+                        /                        \
+                       v                          v
+  +--------------------------------+  +----------------------------------+
+  | Branch A: v2 De Novo Generator |  | Branch B: Offline Retrieval (NEW)|
+  |  * >1 Da filter + sqrt(I)      |  |  * Index <=600k train.parquet    |
+  |  * Metadata-cond. Transformer  |  |  * Bucket: +/-0.05 Da + adduct   |
+  |  * fp16 SmilesDecoder (k=28)   |  |  * Modified Cosine + FlashEntropy|
+  |                                |  |    (+/-0.02 Da, score >= 0.55)   |
+  |                                |  |  * Top-25 library candidates     |
+  +--------------------------------+  +----------------------------------+
+                        \                        /
+                         v                      v
+  +----------------------------------------------------------------------+
+  | Candidate Union, 2D InChIKey14 Dedup & MassSpecToSmiles Backfill     |
+  |  * High-confidence retrieval hits fill top slots                     |
+  |  * De novo cross-spectrum RRF (k=60) backfills remaining slots       |
+  +----------------------------------------------------------------------+
+                                    |
+                                    v
+                       [submission.csv (Top-25)]
