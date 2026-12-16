@@ -76,15 +76,15 @@ with outputs removed.
 
 | Version | Design change | Code |
 |---|---|---|
-| v1 | Baseline spectrum-to-SMILES model: batched fp16 decoding, peak filtering with sqrt scaling, and Reciprocal Rank Fusion across spectra of the same molecule | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
-| v2 | Metadata conditioning (adduct, ion mode, instrument, collision energy), Q-TOF/timsTOF upweighting and ±10 ppm mass jitter | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
-| v3 | Offline library retrieval (Modified Cosine / FlashEntropy), backfilled with model predictions | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
-| v4 | CNN+GRU and Transformer backbones, switchable or ensembled with weighted RRF | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
-| v5 | LightGBM reranking of candidates using model, mass-error and chemistry features | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
-| v6 | Hybrid of v2 neural candidates and v3 library analogs, LightGBM reranking and InChIKey14 group validation | [v6](notebooks/archive/casmi26_v6.ipynb) |
-| v7 | Formula-budget logit masking, BRICS fragment recombination and a 24-feature reranker | [v7](notebooks/archive/casmi26_v7.ipynb) |
+| v1 | Baseline spectrum-to-SMILES model: batched fp16 decoding, peak filtering with sqrt scaling, and Reciprocal Rank Fusion across spectra of the same molecule | [v1-v5](notebooks/archive/notebook-v1-v5.ipynb) |
+| v2 | Metadata conditioning (adduct, ion mode, instrument, collision energy), Q-TOF/timsTOF upweighting and ±10 ppm mass jitter | [v1-v5](notebooks/archive/notebook-v1-v5.ipynb) |
+| v3 | Offline library retrieval (Modified Cosine / FlashEntropy), backfilled with model predictions | [v1-v5](notebooks/archive/notebook-v1-v5.ipynb) |
+| v4 | CNN+GRU and Transformer backbones, switchable or ensembled with weighted RRF | [v1-v5](notebooks/archive/notebook-v1-v5.ipynb) |
+| v5 | LightGBM reranking of candidates using model, mass-error and chemistry features | [v1-v5](notebooks/archive/notebook-v1-v5.ipynb) |
+| v6 | Hybrid of v2 neural candidates and v3 library analogs, LightGBM reranking and InChIKey14 group validation | [v6](notebooks/archive/notebook-v6.ipynb) |
+| v7 | Formula-budget logit masking, BRICS fragment recombination and a 24-feature reranker | [v7](notebooks/archive/notebook-v7.ipynb) |
 | v8 | Never built. It was only an idea (an iterative generate-score-modify-prune loop). Our self-trained models were not working well enough, so we skipped to v9 | none |
-| v9 | Pretrained models and libraries: DreaMS and FPNet retrieval, BRICS, ICEBERG 2.1 / GLACIER simulation and a LightGBM LambdaRanker | [src/](src/) |
+| v9 | Pretrained models and libraries: DreaMS and FPNet retrieval, BRICS, ICEBERG 2.1 / GLACIER simulation and a LightGBM LambdaRanker | [src/](src/), [notebook](notebooks/notebook-v9.ipynb) |
 
 The self-trained models started from the
 [CASMI de novo tutorial notebook](https://www.kaggle.com/code/inversion/casmi-denovo-tutorial-notebook).
