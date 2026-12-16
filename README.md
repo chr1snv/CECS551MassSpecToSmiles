@@ -17,18 +17,29 @@ Predicts a ranked top-25 list of SMILES for each MS/MS spectrum (CASMI 2026). <!
 Architecture diagram and per-step latency: [docs/architecture.md](docs/architecture.md).
 
 ## Prerequisites
-- Python 3.13 (tested on Kaggle), NVIDIA GPU recommended (T4 used)
+- Python 3.13 (the Kaggle notebook environment), NVIDIA GPU recommended (T4 targeted)
 - `pip install -r requirements.txt`
 
 ## Data and external assets (not in this repo)
-<!-- TODO: fill each with exact source + how to download -->
-- CASMI 2026 competition data (`train.parquet`, `test.parquet`): <link / Kaggle competition>
+- CASMI 2026 competition data (`train.parquet`, `test.parquet`): [Enveda CASMI 2026 on Kaggle](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra)
 - DreaMS checkpoint `ssl_model.ckpt`: auto-downloaded from Zenodo (MD5 checked) when online
-- FPNet fold checkpoints + `casmi/` package (`fpnet.py`, `chem.py`): <source>
-- ICEBERG 2.1 / GLACIER runners (`ice_runner.py`, `gl_runner.py`): <source>
+- FPNet fold checkpoints: [dmitriigluzdov/casmi26-fold-safe-fpnet](https://www.kaggle.com/datasets/dmitriigluzdov/casmi26-fold-safe-fpnet) (the `casmi/` package is in `src/casmi/`)
+- ICEBERG 2.1 / GLACIER packages (`ms_pred` source, shim, checkpoints, wheels): [ahmedberatozer/casmi26-iceberg](https://www.kaggle.com/datasets/ahmedberatozer/casmi26-iceberg), [ahmedberatozer/casmi26-glacier](https://www.kaggle.com/datasets/ahmedberatozer/casmi26-glacier)
+  - The runner scripts are in `external/`. Copy `external/iceberg/ice_runner.py` and `external/glacier/gl_runner.py` into the top folder of the matching package under `kaggle/input/`, next to its model files. The pipeline does not run them from `external/`.
 - PubChem 105M fingerprint index, LOTUS/NP/PubChemLite parquet files, cleared GNPS/MassBank libraries: <source>
 
 Place everything under `kaggle/input/` (folder names don't matter; files are discovered by pattern, see `ASSET_PATTERNS` in `GlobalDefines.py`).
+
+## Third-party code
+The following files were **not written by our team**. They are publicly available on Kaggle.
+
+| File | Author | Source |
+|---|---|---|
+| `external/iceberg/ice_runner.py` | Ahmed Berat Özer | [ahmedberatozer/casmi26-iceberg](https://www.kaggle.com/datasets/ahmedberatozer/casmi26-iceberg) → `ice_runner.py` |
+| `external/glacier/gl_runner.py` | Ahmed Berat Özer | [ahmedberatozer/casmi26-glacier](https://www.kaggle.com/datasets/ahmedberatozer/casmi26-glacier) → `gl_runner.py` |
+| `src/casmi/fpnet.py` | Ahmed Berat Özer | [ahmedberatozer/casmi26-v3-models](https://www.kaggle.com/datasets/ahmedberatozer/casmi26-v3-models) → `code/casmi/fpnet.py` |
+| `src/casmi/chem.py` | Ahmed Berat Özer | [ahmedberatozer/casmi26-v3-models](https://www.kaggle.com/datasets/ahmedberatozer/casmi26-v3-models) → `code/casmi/chem.py` |
+| `src/fingerprint_index.py` | Dmitrii Gluzdov | [dmitriigluzdov/casmi26-pubchem-popularity-prior](https://www.kaggle.com/datasets/dmitriigluzdov/casmi26-pubchem-popularity-prior) → `fingerprint_index.py` |
 
 ## Run
 ```bash
