@@ -64,3 +64,25 @@ Online runs also write the ablation table and TreeSHAP importances (`cecs551_abl
 | v9 - submission version 28 | **0.272** | **0.263** | best |
 | v9 - submission version 32 | 0.201 | 0.225 |
 | v9 - submission version 34 | 0.245 | 0.245 | 
+
+## Development history
+We developed this project in Kaggle notebooks rather than on GitHub, so the
+GitHub commit log does not show our development timeline. This repository
+contains the code for v9 only.
+
+| Version | Design change |
+|---|---|
+| v1 | Baseline spectrum-to-SMILES model: batched fp16 decoding, peak filtering with sqrt scaling, and Reciprocal Rank Fusion across spectra of the same molecule |
+| v2 | Metadata conditioning (adduct, ion mode, instrument, collision energy), Q-TOF/timsTOF upweighting and ±10 ppm mass jitter |
+| v3 | Offline library retrieval (Modified Cosine / FlashEntropy), backfilled with model predictions |
+| v4 | CNN+GRU and Transformer backbones, switchable or ensembled with weighted RRF |
+| v5 | LightGBM reranking of candidates using model, mass-error and chemistry features |
+| v6 | Hybrid of v2 neural candidates and v3 library analogs, LightGBM reranking and InChIKey14 group validation |
+| v7 | Formula-budget logit masking, BRICS fragment recombination and a 24-feature reranker |
+| v8 | Design idea only (iterative generate-score-modify-prune loop), not implemented |
+| v9 | Retrieve-and-rerank pipeline: DreaMS and FPNet retrieval over PubChem and natural-product databases, BRICS, ICEBERG 2.1 / GLACIER simulation and a LightGBM LambdaRanker |
+
+### Kaggle version history
+![Kaggle version history, part 1](docs/kaggle_history/version_history1.png)
+![Kaggle version history, part 2](docs/kaggle_history/version_history2.png)
+![Kaggle version history, part 3](docs/kaggle_history/version_history3.png)
