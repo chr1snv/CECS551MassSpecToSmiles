@@ -1,0 +1,28 @@
+CASMI 2026 MassSpecToSmiles -- v5 Pipeline Architecture
+Focus: Expanded Sampling (k=45) + 23-Feature Physics/Score LightGBM Reranker
+==============================================================================
+
+                 [Processed MS2 Peaks + Acquisition Metadata]
+                 /                    |                     \
+                v                     v                      v
+  +-----------------------+ +-----------------------+ +---------------------+
+  | Transformer (w=0.60)  | | CNN+GRU (w=0.40)      | | v3 Offline Library  |
+  |  * fp16 decode k=45   | |  * fp16 decode k=45   | |  * ModCos + FlashEnt|
+  +-----------------------+ +-----------------------+ +---------------------+
+                 \                    |                     /
+                  +-------------------+--------------------+
+                                      v
+  +----------------------------------------------------------------------+
+  | Per-Molecule Candidate Pool (2D InChIKey14 Dedup)                    |
+  |  * Feature Extraction (23 features per candidate):                   |
+  |    - Neural: max/mean log-prob, total/backbone RRF, backbone_agree   |
+  |    - Library: retrieval_score, mod_cos, flash_ent, hybrid_overlap    |
+  |    - Physics: abs/signed delta_ppm, delta_da, 20ppm/50mDa match,     |
+  |               adduct_valid, RDB, heavy_atoms, rings, subformula ovlp |
+  |    - Pooling: cross_spectrum_freq, raw_sample_count                  |
+  +----------------------------------------------------------------------+
+                                      |
+                                      v
+  +----------------------------------------------------------------------+
+  | CASMILightGBMReranker (NEW) -> Top-25 Ranking -> submission.csv      |
+  +----------------------------------------------------------------------+
