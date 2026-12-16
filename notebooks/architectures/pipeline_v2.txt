@@ -1,0 +1,30 @@
+CASMI 2026 MassSpecToSmiles -- v2 Pipeline Architecture
+Focus: Metadata Conditioning + Q-TOF Upweighting + +/-10 ppm Jitter Aug
+==============================================================================
+
+  [Raw MS2 Spectra]                  [Acquisition Metadata]
+          |                           (adduct, ion_mode, instrument, CE eV)
+          v                                          |
+  +-------------------------------+                  |
+  | ProcessSpectra.py (v1)        |                  |
+  |  * >1 Da filter + sqrt(I)     |                  |
+  |  * Train aug: +/-10 ppm jitter|                  |
+  +-------------------------------+                  |
+          |                                          v
+          v                          +-------------------------------+
+  +-------------------------------+  | MetadataConditioner (NEW)     |
+  | PeakEmbedder (Sinusoidal m/z) |  |  * Adduct/Ion/Inst embeddings |
+  +-------------------------------+  |  * CE MLP -> zero-init proj   |
+          |                          +-------------------------------+
+          +-------------------+----------------------+
+                              | (residual add)
+                              v
+  +----------------------------------------------------------------------+
+  | SpectrumEncoder (Transformer) + SmilesDecoder (fp16, k=28)           |
+  |  * Train loss: 2.0x Q-TOF / timsTOF / Enveda-180 weighted CE loss    |
+  +----------------------------------------------------------------------+
+                              |
+                              v
+  +----------------------------------------------------------------------+
+  | Cross-Spectrum 2D InChIKey14 Dedup + RRF (k=60) -> submission.csv    |
+  +----------------------------------------------------------------------+
