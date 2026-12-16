@@ -1,6 +1,8 @@
 # CASMI 2026 MassSpecToSmiles v9 (CSULB CECS 551)
 
-Predicts a ranked top-25 list of SMILES for each MS/MS spectrum (CASMI 2026). <!-- TODO: one-sentence paper summary + link to paper -->
+Predicts a ranked top-25 list of SMILES for each MS/MS spectrum (CASMI 2026).
+
+**Paper:** [Team Overfitters (Overleaf)](https://www.overleaf.com/project/6aff8acb23ab8bed9824daca/share#9665b9b3cef374670566e69e8cdc1e14e39eca4868f3bde1)
 
 ## Pipeline
 | Step | Script | Output (in `kaggle/working/v9_cache/`) |
@@ -54,4 +56,11 @@ Key settings are environment variables in `GlobalDefines.py` (e.g. `CASMI_V9_R1_
 Online runs also write the ablation table and TreeSHAP importances (`cecs551_ablation.tex`, `cecs551_shap.tex`).
 
 ## Results
-<!-- TODO: paste ablation table + leaderboard/score; copy files into results/ -->
+
+## Kaggle leaderboard (MRR@25)
+| Submission | Public | Private | Note |
+|---|---|---|---|
+| v9 - submission version 25 | 0.229 | 0.253 |
+| v9 - submission version 28 | **0.272** | **0.263** | best |
+| v9 - submission version 32 | 0.201 | 0.225 |
+| v9 - submission version 34 | 0.245 | 0.245 | 
