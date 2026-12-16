@@ -1,0 +1,15 @@
+# Core stack used by src/*.py
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+tqdm
+joblib
+torch
+lightning
+pytorch-lightning
+torchmetrics
+tokenizers
+lightgbm
+rdkit
