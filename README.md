@@ -23,7 +23,11 @@ Architecture diagram and per-step latency: [docs/architecture.md](docs/architect
 - `pip install -r requirements.txt`
 
 ## Data and external assets (not in this repo)
-- CASMI 2026 competition data (`train.parquet`, `test.parquet`): [Enveda CASMI 2026 on Kaggle](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra)
+
+- CASMI 2026 competition data (`train.parquet`, `test.parquet`): [Enveda CASMI 2026 on Kaggle](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra). 
+  - Sign in to Kaggle and accept the competition rules to gain access to the data.
+  - Download the competition data from the **Data** tab.
+  - Place `train.parquet` and `test.parquet` under `kaggle/input/`. The pipeline discovers files by pattern, so the exact folder names do not matter.
 - DreaMS checkpoint `ssl_model.ckpt`: auto-downloaded from Zenodo (MD5 checked) when online
 - FPNet fold checkpoints: [dmitriigluzdov/casmi26-fold-safe-fpnet](https://www.kaggle.com/datasets/dmitriigluzdov/casmi26-fold-safe-fpnet) (the `casmi/` package is in `src/casmi/`)
 - ICEBERG 2.1 / GLACIER packages (`ms_pred` source, shim, checkpoints, wheels): [ahmedberatozer/casmi26-iceberg](https://www.kaggle.com/datasets/ahmedberatozer/casmi26-iceberg), [ahmedberatozer/casmi26-glacier](https://www.kaggle.com/datasets/ahmedberatozer/casmi26-glacier)
@@ -66,23 +70,28 @@ Online runs also write the ablation table and TreeSHAP importances (`cecs551_abl
 | v9 - submission version 34 | 0.245 | 0.245 | 
 
 ## Development history
-We developed this project in Kaggle notebooks rather than on GitHub, so the
-GitHub commit log does not show our development timeline. This repository
-contains the code for v9 only.
+`src/` contains the v9
+pipeline. Earlier versions are kept in [notebooks/archive/](notebooks/archive/)
+with outputs removed.
 
-| Version | Design change |
-|---|---|
-| v1 | Baseline spectrum-to-SMILES model: batched fp16 decoding, peak filtering with sqrt scaling, and Reciprocal Rank Fusion across spectra of the same molecule |
-| v2 | Metadata conditioning (adduct, ion mode, instrument, collision energy), Q-TOF/timsTOF upweighting and ±10 ppm mass jitter |
-| v3 | Offline library retrieval (Modified Cosine / FlashEntropy), backfilled with model predictions |
-| v4 | CNN+GRU and Transformer backbones, switchable or ensembled with weighted RRF |
-| v5 | LightGBM reranking of candidates using model, mass-error and chemistry features |
-| v6 | Hybrid of v2 neural candidates and v3 library analogs, LightGBM reranking and InChIKey14 group validation |
-| v7 | Formula-budget logit masking, BRICS fragment recombination and a 24-feature reranker |
-| v8 | Design idea only (iterative generate-score-modify-prune loop), not implemented |
-| v9 | Retrieve-and-rerank pipeline: DreaMS and FPNet retrieval over PubChem and natural-product databases, BRICS, ICEBERG 2.1 / GLACIER simulation and a LightGBM LambdaRanker |
+| Version | Design change | Code |
+|---|---|---|
+| v1 | Baseline spectrum-to-SMILES model: batched fp16 decoding, peak filtering with sqrt scaling, and Reciprocal Rank Fusion across spectra of the same molecule | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
+| v2 | Metadata conditioning (adduct, ion mode, instrument, collision energy), Q-TOF/timsTOF upweighting and ±10 ppm mass jitter | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
+| v3 | Offline library retrieval (Modified Cosine / FlashEntropy), backfilled with model predictions | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
+| v4 | CNN+GRU and Transformer backbones, switchable or ensembled with weighted RRF | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
+| v5 | LightGBM reranking of candidates using model, mass-error and chemistry features | [v1-v5](notebooks/archive/casmi26_v1-v5.ipynb) |
+| v6 | Hybrid of v2 neural candidates and v3 library analogs, LightGBM reranking and InChIKey14 group validation | [v6](notebooks/archive/casmi26_v6.ipynb) |
+| v7 | Formula-budget logit masking, BRICS fragment recombination and a 24-feature reranker | [v7](notebooks/archive/casmi26_v7.ipynb) |
+| v8 | Never built. It was only an idea (an iterative generate-score-modify-prune loop). Our self-trained models were not working well enough, so we skipped to v9 | none |
+| v9 | Pretrained models and libraries: DreaMS and FPNet retrieval, BRICS, ICEBERG 2.1 / GLACIER simulation and a LightGBM LambdaRanker | [src/](src/) |
+
+The self-trained models started from the
+[CASMI de novo tutorial notebook](https://www.kaggle.com/code/inversion/casmi-denovo-tutorial-notebook).
 
 ### Kaggle version history
+We wrote and ran our code in Kaggle notebooks, which save a new version each time we commit. These screenshots serve as our development history, since the GitHub commit log only reflects when the files were uploaded here.
+
 ![Kaggle version history, part 1](docs/kaggle_history/version_history1.png)
 ![Kaggle version history, part 2](docs/kaggle_history/version_history2.png)
 ![Kaggle version history, part 3](docs/kaggle_history/version_history3.png)
